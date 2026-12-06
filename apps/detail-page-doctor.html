@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스마트스토어 상세페이지 진찰기 v1.0</title>
+<meta name="description" content="상세페이지를 붙여넣으면 가독성·정보 충실도·필수 안내·신뢰 요소·표현 안전성을 100점으로 진단합니다. API 키 없이 오프라인 규칙 진단, 키를 넣으면 AI 심층 진찰.">
+<style>
+  :root{
+    --navy:#101B33; --navy-2:#1B2A4A; --slate:#334155; --slate-2:#475569;
+    --ink:#0F172A; --muted:#64748B; --line:#E2E8F0; --line-2:#CBD5E1;
+    --bg:#F4F6FA; --card:#FFFFFF; --soft:#F8FAFC;
+    --accent:#0E9F9A; --accent-dk:#0B7C78; --accent-soft:#E6F5F4;
+    --warn:#D97706; --warn-soft:#FEF3E2;
+    --danger:#DC2626; --danger-soft:#FDECEC;
+    --ok:#15803D; --ok-soft:#E9F7EE;
+    --radius:14px; --shadow:0 1px 2px rgba(15,23,42,.06), 0 8px 24px rgba(15,23,42,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",Roboto,sans-serif;
+    font-size:15px; line-height:1.6; -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit}
+  a{color:var(--accent-dk)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+  /* ---------- top bar ---------- */
+  .topbar{background:var(--navy);color:#fff;position:sticky;top:0;z-index:40;border-bottom:1px solid rgba(255,255,255,.08)}
+  .topbar__in{display:flex;align-items:center;gap:14px;height:60px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.2px}
+  .brand svg{flex:0 0 auto}
+  .brand small{font-weight:500;font-size:12px;color:#9FB0CC;letter-spacing:0}
+  .topbar__sp{flex:1}
+  .tbtn{background:rgba(255,255,255,.08);color:#E6EDF8;border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:7px 12px;font-size:13px;cursor:pointer}
+  .tbtn:hover{background:rgba(255,255,255,.16)}
+
+  /* ---------- hero ---------- */
+  .hero{background:linear-gradient(160deg,#101B33 0%,#1B2A4A 60%,#22355C 100%);color:#fff;padding:34px 0 30px}
+  .hero h1{margin:0 0 8px;font-size:27px;line-height:1.32;letter-spacing:-.5px}
+  .hero h1 em{font-style:normal;color:#5FE0D8}
+  .hero p{margin:0;color:#C3CFE2;font-size:14px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chip{font-size:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#DCE6F5;border-radius:999px;padding:5px 11px}
+
+  /* ---------- cards ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .card__hd{display:flex;align-items:center;gap:10px;padding:15px 18px;border-bottom:1px solid var(--line)}
+  .card__hd h2{margin:0;font-size:15px;letter-spacing:-.2px}
+  .card__hd .sub{font-size:12px;color:var(--muted);font-weight:400}
+  .card__bd{padding:18px}
+  .stack{display:grid;gap:18px}
+  main{padding:22px 0 60px}
+
+  /* ---------- settings ---------- */
+  .settings{margin-top:18px}
+  .settings summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:13px 18px;font-size:14px;font-weight:600}
+  .settings summary::-webkit-details-marker{display:none}
+  .settings summary .badge{margin-left:auto;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--muted);border:1px solid var(--line)}
+  .settings summary .badge.on{background:var(--accent-soft);color:var(--accent-dk);border-color:#BFE7E4}
+  .settings__bd{padding:0 18px 18px;border-top:1px solid var(--line)}
+  .field{margin-top:14px}
+  .field > label{display:block;font-size:12.5px;font-weight:600;color:var(--slate);margin-bottom:6px}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
+  input[type=text],input[type=password],input[type=number],select,textarea{
+    width:100%;border:1px solid var(--line-2);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--ink);
+    background:#fff;font-family:inherit;transition:border-color .15s, box-shadow .15s;
+  }
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(14,159,154,.13)}
+  textarea{resize:vertical;line-height:1.7}
+  .prov{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+  .prov label{position:relative;display:block;border:1px solid var(--line-2);border-radius:10px;padding:10px 12px;cursor:pointer;font-size:13px;background:#fff}
+  .prov label strong{display:block;font-size:13px;margin-bottom:1px}
+  .prov label span{color:var(--muted);font-size:11.5px}
+  .prov input{position:absolute;opacity:0;pointer-events:none}
+  .prov input:checked + .pbox{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent) inset}
+  .pbox{display:block;border-radius:8px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .row > .grow{flex:1;min-width:160px}
+  .btn{border:1px solid var(--line-2);background:#fff;color:var(--ink);border-radius:10px;padding:9px 14px;font-size:13.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:.15s}
+  .btn:hover{background:var(--soft);border-color:#B6C2D2}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn--primary{background:var(--navy);border-color:var(--navy);color:#fff}
+  .btn--primary:hover{background:#182845;border-color:#182845}
+  .btn--accent{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn--accent:hover{background:var(--accent-dk);border-color:var(--accent-dk)}
+  .btn--ghost{background:transparent}
+  .btn--wide{width:100%;justify-content:center;padding:11px 14px;font-size:14px}
+  .status{font-size:12.5px;margin-top:10px;padding:9px 11px;border-radius:9px;display:none;line-height:1.55}
+  .status.show{display:block}
+  .status.ok{background:var(--ok-soft);color:var(--ok)}
+  .status.err{background:var(--danger-soft);color:#B91C1C}
+  .status.info{background:var(--soft);color:var(--slate)}
+
+  /* ---------- layout ---------- */
+  .grid2{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,.68fr);gap:18px;align-items:start}
+  @media (max-width:980px){ .grid2{grid-template-columns:1fr} }
+
+  .lbl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .lbl label{font-size:12.5px;font-weight:600;color:var(--slate)}
+  .lbl .count{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:560px){ .two{grid-template-columns:1fr} }
+  .mt12{margin-top:12px}
+  .mt18{margin-top:18px}
+
+  /* ---------- phone preview ---------- */
+  .phonewrap{position:sticky;top:78px}
+  .phone{background:#0B1220;border-radius:26px;padding:10px;box-shadow:0 18px 40px rgba(15,23,42,.18)}
+  .phone__screen{background:#fff;border-radius:18px;overflow:hidden}
+  .phone__bar{display:flex;align-items:center;gap:5px;padding:7px 12px;background:#F8FAFC;border-bottom:1px solid #EDF1F6;font-size:10.5px;color:#94A3B8}
+  .phone__bar b{color:#334155;font-weight:600}
+  .pv{padding:14px 14px 20px;max-height:430px;overflow:auto}
+  .pv__name{font-size:15px;font-weight:700;line-height:1.4;letter-spacing:-.2px}
+  .pv__price{font-size:19px;font-weight:800;margin-top:4px;color:var(--navy)}
+  .pv__price small{font-size:11px;color:var(--muted);font-weight:500;margin-left:4px}
+  .pv__body{margin-top:12px;font-size:12.5px;line-height:1.75;color:#334155;white-space:pre-wrap;word-break:break-word}
+  .pv__body mark{background:#FFF1C9;border-radius:3px;padding:0 1px}
+  .pv__empty{color:#94A3B8;font-size:12.5px;padding:20px 0;text-align:center;line-height:1.7}
+  .pvtool{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:12px;color:var(--muted)}
+  .switch{display:inline-flex;align-items:center;gap:7px;cursor:pointer;user-select:none}
+  .switch input{position:absolute;opacity:0;pointer-events:none}
+  .track{width:34px;height:19px;border-radius:999px;background:#CBD5E1;position:relative;transition:.18s}
+  .track::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .switch input:checked + .track{background:var(--accent)}
+  .switch input:checked + .track::after{transform:translateX(15px)}
+
+  .minis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+  .mini{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 10px;text-align:center}
+  .mini b{display:block;font-size:17px;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+  .mini span{font-size:11px;color:var(--muted)}
+
+  /* ---------- action bar ---------- */
+  .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .actions .sp{flex:1}
+
+  /* ---------- results ---------- */
+  .result{margin-top:18px;display:none}
+  .result.show{display:block}
+  .scoreboard{display:grid;grid-template-columns:190px minmax(0,1fr);gap:22px;align-items:center;padding:20px}
+  @media (max-width:640px){ .scoreboard{grid-template-columns:1fr;justify-items:center;text-align:center} }
+  .gauge{position:relative;width:170px;height:170px}
+  .gauge svg{transform:rotate(-90deg)}
+  .gauge__num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .gauge__num b{font-size:44px;line-height:1;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+  .gauge__num span{font-size:12px;color:var(--muted);margin-top:6px}
+  .grade{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:999px;margin-top:8px}
+  .grade--a{background:var(--ok-soft);color:var(--ok)}
+  .grade--b{background:var(--accent-soft);color:var(--accent-dk)}
+  .grade--c{background:var(--warn-soft);color:var(--warn)}
+  .grade--d{background:var(--danger-soft);color:var(--danger)}
+  .headline-note{font-size:13.5px;color:var(--slate);margin:0 0 14px;line-height:1.65}
+  .bars{display:grid;gap:9px}
+  .barrow{display:grid;grid-template-columns:104px minmax(0,1fr) 52px;gap:10px;align-items:center;font-size:12.5px}
+  .barrow .nm{color:var(--slate);font-weight:600}
+  .barsvg{height:8px;border-radius:99px;background:#EDF1F6;overflow:hidden}
+  .barsvg i{display:block;height:100%;border-radius:99px;background:var(--accent);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+  .barrow .vl{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+
+  .tabs{display:flex;gap:4px;padding:10px 18px 0;border-bottom:1px solid var(--line);background:#fff;border-radius:var(--radius) var(--radius) 0 0}
+  .tab{border:none;background:transparent;padding:10px 13px;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tab.active{color:var(--navy);border-bottom-color:var(--accent)}
+  .tabpane{display:none;padding:18px}
+  .tabpane.active{display:block}
+
+  .priority{background:linear-gradient(180deg,#FFFDF5,#FFF9EA);border:1px solid #F5E3B8;border-radius:12px;padding:14px 16px;margin-bottom:16px}
+  .priority h3{margin:0 0 10px;font-size:13px;color:#8A5A00;letter-spacing:-.1px}
+  .priority ol{margin:0;padding-left:18px}
+  .priority li{font-size:13px;color:#5B4420;margin-bottom:7px;line-height:1.6}
+  .priority li b{color:#3F2F12}
+
+  .find{display:grid;gap:8px}
+  .fitem{border:1px solid var(--line);border-radius:11px;padding:11px 13px;background:#fff}
+  .fitem__top{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:650}
+  .pill{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;flex:0 0 auto}
+  .pill--fail{background:var(--danger-soft);color:var(--danger)}
+  .pill--warn{background:var(--warn-soft);color:var(--warn)}
+  .pill--pass{background:var(--ok-soft);color:var(--ok)}
+  .fitem p{margin:6px 0 0;font-size:12.5px;color:var(--muted);line-height:1.6}
+  .fitem .fix{margin-top:7px;font-size:12.5px;color:var(--slate);background:var(--soft);border-radius:8px;padding:8px 10px;line-height:1.6;border-left:3px solid var(--accent)}
+  .fgroup{margin-top:14px}
+  .fgroup h4{margin:0 0 8px;font-size:12px;color:var(--muted);letter-spacing:.3px;text-transform:uppercase}
+
+  /* AI results */
+  .ai-empty{text-align:center;color:var(--muted);font-size:13px;padding:26px 10px;line-height:1.7}
+  .ai-block{border:1px solid var(--line);border-radius:12px;padding:15px 16px;margin-bottom:12px;background:#fff}
+  .ai-block h3{margin:0 0 10px;font-size:13.5px;color:var(--navy);display:flex;align-items:center;gap:7px}
+  .ai-block h3 .idx{width:20px;height:20px;border-radius:6px;background:var(--navy);color:#fff;font-size:11px;display:grid;place-items:center;flex:0 0 auto}
+  .ai-block p{margin:0 0 8px;font-size:13.5px;line-height:1.75;color:var(--slate)}
+  .ai-block ul{margin:0;padding-left:18px}
+  .ai-block li{font-size:13.5px;line-height:1.75;color:var(--slate);margin-bottom:6px}
+  .hl-card{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-bottom:8px}
+  .hl-card .t{font-size:14px;font-weight:650;color:var(--ink);line-height:1.55}
+  .hl-card .a{margin-top:7px;display:flex;gap:6px;align-items:center}
+  .copy-mini{border:1px solid var(--line-2);background:#fff;border-radius:7px;font-size:11.5px;padding:3px 9px;cursor:pointer;color:var(--slate)}
+  .copy-mini:hover{background:var(--soft)}
+  .qa{border-left:3px solid var(--accent);padding:2px 0 2px 12px;margin-bottom:12px}
+  .qa b{display:block;font-size:13px;color:var(--navy)}
+  .qa span{font-size:13px;color:var(--slate);line-height:1.7}
+  .pre{white-space:pre-wrap;font-size:13.5px;line-height:1.8;color:var(--slate);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:14px}
+
+  .loading{display:none;align-items:center;gap:10px;font-size:13px;color:var(--slate);padding:16px 0}
+  .loading.show{display:flex}
+  .spin{width:16px;height:16px;border-radius:50%;border:2px solid #D7E0EA;border-top-color:var(--accent);animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  /* toast */
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:var(--navy);color:#fff;padding:11px 16px;border-radius:11px;font-size:13px;opacity:0;pointer-events:none;transition:.22s;z-index:80;box-shadow:0 10px 30px rgba(15,23,42,.25);max-width:90vw}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:70}
+  .modal.show{display:flex}
+  .modal__box{background:#fff;border-radius:16px;max-width:620px;width:100%;max-height:86vh;overflow:auto;box-shadow:0 24px 60px rgba(15,23,42,.3)}
+  .modal__hd{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff}
+  .modal__hd h3{margin:0;font-size:15px}
+  .modal__bd{padding:18px 20px 22px;font-size:13.5px;line-height:1.75;color:var(--slate)}
+  .modal__bd h4{margin:18px 0 6px;font-size:13px;color:var(--navy)}
+  .modal__bd h4:first-child{margin-top:0}
+  .modal__bd ul{padding-left:18px;margin:0}
+  .modal__bd li{margin-bottom:5px}
+  .x{border:none;background:var(--soft);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:15px;color:var(--slate)}
+
+  footer{border-top:1px solid var(--line);background:#fff;padding:22px 0;font-size:12px;color:var(--muted)}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+  .kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar__in">
+    <div class="brand">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="2.5" y="4" width="13" height="16" rx="2.5" stroke="#5FE0D8" stroke-width="1.6"/>
+        <path d="M6 8.5h6M6 12h6M6 15.5h4" stroke="#5FE0D8" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="17.5" cy="14.5" r="3.4" stroke="#fff" stroke-width="1.6"/>
+        <path d="M20 17l2 2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      <span>상세페이지 진찰기</span><small>v1.0</small>
+    </div>
+    <div class="topbar__sp"></div>
+    <button class="tbtn" id="btnGuide">이용 안내</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>상세페이지, <em>팔리지 않는 이유</em>를 30초 안에 찾습니다.</h1>
+    <p>본문을 붙여넣으면 가독성·정보 충실도·필수 안내·신뢰 요소·표현 안전성을 100점으로 진단하고, 고칠 곳을 순서대로 알려드립니다.</p>
+    <div class="chips">
+      <span class="chip">✓ API 키 없이 바로 진단</span>
+      <span class="chip">✓ 35개 규칙 엔진</span>
+      <span class="chip">✓ Gemini · OpenAI 연동 시 심층 진찰</span>
+      <span class="chip">✓ 리포트 저장 (.txt / .html)</span>
+      <span class="chip">✓ 설치 없음 · 서버 전송 없음</span>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+
+  <!-- settings -->
+  <details class="card settings" id="settings">
+    <summary>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 100-6.4 3.2 3.2 0 000 6.4z" stroke="currentColor" stroke-width="1.6"/><path d="M19.4 13.4a7.6 7.6 0 000-2.8l2-1.4-2-3.4-2.3 1a7.7 7.7 0 00-2.4-1.4L14.4 3h-4l-.3 2.4a7.7 7.7 0 00-2.4 1.4l-2.3-1-2 3.4 2 1.4a7.6 7.6 0 000 2.8l-2 1.4 2 3.4 2.3-1a7.7 7.7 0 002.4 1.4l.3 2.4h4l.3-2.4a7.7 7.7 0 002.4-1.4l2.3 1 2-3.4-2-1.4z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+      AI 연결 설정 (선택)
+      <span class="badge" id="provBadge">오프라인 규칙 진단 모드</span>
+    </summary>
+    <div class="settings__bd">
+      <div class="field">
+        <label>진찰 방식</label>
+        <div class="prov" id="provGroup">
+          <label><input type="radio" name="prov" value="offline" checked><span class="pbox"><strong>오프라인 규칙</strong><span>키 없이 즉시 진단</span></span></label>
+          <label><input type="radio" name="prov" value="gemini"><span class="pbox"><strong>Gemini</strong><span>Google AI Studio 무료 키</span></span></label>
+          <label><input type="radio" name="prov" value="openai"><span class="pbox"><strong>OpenAI</strong><span>유료 크레딧 필요</span></span></label>
+        </div>
+        <p class="hint">오프라인 규칙 진단은 언제나 무료로 동작합니다. AI 설정은 ‘AI 심층 진찰’ 버튼을 쓸 때만 필요합니다.</p>
+      </div>
+
+      <div class="field" id="aiFields" style="display:none">
+        <label for="apiKey">API 키</label>
+        <div class="row">
+          <div class="grow"><input type="password" id="apiKey" placeholder="키를 붙여넣으세요 (예: AIza… 또는 sk-…)" autocomplete="off" spellcheck="false"></div>
+          <button class="btn" id="btnShowKey" type="button">보기</button>
+        </div>
+        <p class="hint">키는 이 브라우저의 localStorage에만 저장되며, 진찰할 때 선택한 AI 서비스로만 전송됩니다. 이 프로그램은 별도 서버를 쓰지 않습니다.</p>
+
+        <div class="field">
+          <label for="model">모델</label>
+          <div class="row">
+            <div class="grow"><select id="model"></select></div>
+            <button class="btn" id="btnTest" type="button">연결 테스트</button>
+          </div>
+          <p class="hint" id="modelHint">‘연결 테스트’를 누르면 이 키로 쓸 수 있는 모델 목록을 불러와 자동으로 채웁니다. 목록에 원하는 모델이 없으면 직접 입력해도 됩니다.</p>
+          <div class="field" id="customModelWrap" style="display:none">
+            <label for="customModel">모델 직접 입력</label>
+            <input type="text" id="customModel" placeholder="예: gemini-2.5-flash / gpt-4o-mini">
+          </div>
+        </div>
+
+        <div class="row mt12">
+          <button class="btn btn--primary" id="btnSaveKey" type="button">설정 저장</button>
+          <button class="btn btn--ghost" id="btnClearKey" type="button">키 삭제</button>
+        </div>
+        <div class="status" id="keyStatus"></div>
+      </div>
+    </div>
+  </details>
+
+  <div class="grid2" style="margin-top:18px">
+
+    <!-- LEFT: input -->
+    <div class="stack">
+      <section class="card">
+        <div class="card__hd">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" stroke="#334155" stroke-width="1.5"/><path d="M7 9h10M7 12.5h10M7 16h6" stroke="#334155" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <h2>상품 정보 입력 <span class="sub">— 본문은 그대로 붙여넣으면 됩니다</span></h2>
+        </div>
+        <div class="card__bd">
+          <div class="two">
+            <div>
+              <div class="lbl"><label for="pName">상품명</label></div>
+              <input type="text" id="pName" placeholder="예: 수제 그래놀라 500g">
+            </div>
+            <div>
+              <div class="lbl"><label for="pCat">카테고리</label></div>
+              <select id="pCat">
+                <option value="">선택 안 함</option>
+                <option>식품 · 디저트</option>
+                <option>식품 · 가공식품</option>
+                <option>음료 · 커피</option>
+                <option>패션 · 잡화</option>
+                <option>뷰티 · 화장품</option>
+                <option>생활 · 주방</option>
+                <option>홈 · 인테리어</option>
+                <option>디지털 · 전자기기</option>
+                <option>반려동물</option>
+                <option>유아 · 아동</option>
+                <option>서비스 · 체험</option>
+                <option>기타</option>
+              </select>
+            </div>
+          </div>
+          <div class="two mt12">
+            <div>
+              <div class="lbl"><label for="pPrice">판매가 (원)</label></div>
+              <input type="number" id="pPrice" placeholder="12900" min="0" step="100">
+            </div>
+            <div>
+              <div class="lbl"><label for="pTarget">주요 타겟 · 특장점 <span class="count">핵심만 1~2줄</span></label></div>
+              <input type="text" id="pTarget" placeholder="예: 아침 식사 대용, 무설탕, 30대 직장인">
+            </div>
+          </div>
+
+          <div class="mt12">
+            <div class="lbl">
+              <label for="pBody">상세페이지 본문</label>
+              <span class="count" id="bodyCount">0자 · 0문단</span>
+            </div>
+            <textarea id="pBody" rows="14" placeholder="상세페이지 본문 전체를 붙여넣으세요. 이미지에만 글자가 있다면, 그 글자를 옮겨 적으면 진단 정확도가 올라갑니다."></textarea>
+            <p class="hint">이미지 속 문구는 진단하지 못합니다. 텍스트로 옮겨 적은 뒤 진단해 주세요.</p>
+          </div>
+
+          <div class="actions mt18">
+            <button class="btn" id="btnSample" type="button">📄 샘플 불러오기</button>
+            <button class="btn btn--ghost" id="btnClear" type="button">입력 비우기</button>
+            <span class="sp"></span>
+            <button class="btn btn--primary" id="btnRules" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9-5.3-2.9-5.3 2.9 1.1-5.9L3.5 9.7l5.9-.8L12 3.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+              규칙 진단 실행
+            </button>
+            <button class="btn btn--accent" id="btnAI" type="button" title="AI 연결 설정에서 API 키를 먼저 입력하세요">
+              ✨ AI 심층 진찰
+            </button>
+          </div>
+          <div class="loading" id="aiLoading"><span class="spin"></span><span id="aiLoadingText">AI가 진찰 중입니다…</span></div>
+        </div>
+      </section>
+
+      <!-- RESULT -->
+      <section class="card result" id="result">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="rules" role="tab" type="button">규칙 진단</button>
+          <button class="tab" data-tab="ai" role="tab" type="button">AI 심층 진찰</button>
+          <button class="tab" data-tab="export" role="tab" type="button">리포트 내보내기</button>
+        </div>
+
+        <div class="tabpane active" id="pane-rules">
+          <div class="scoreboard">
+            <div class="gauge">
+              <svg width="170" height="170" viewBox="0 0 170 170" aria-hidden="true">
+                <circle cx="85" cy="85" r="72" fill="none" stroke="#EDF1F6" stroke-width="13"/>
+                <circle id="gaugeArc" cx="85" cy="85" r="72" fill="none" stroke="#0E9F9A" stroke-width="13" stroke-linecap="round"
+                        stroke-dasharray="452.4" stroke-dashoffset="452.4" style="transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1), stroke .3s"/>
+              </svg>
+              <div class="gauge__num"><b id="scoreNum">0</b><span>점 / 100</span></div>
+            </div>
+            <div>
+              <div id="gradePill" class="grade grade--c">진단 전</div>
+              <p class="headline-note" id="headlineNote" style="margin-top:10px">왼쪽 입력란에 본문을 넣고 <b>규칙 진단 실행</b>을 눌러 주세요. 글자수·문단·필수 안내·과장 표현을 한 번에 봅니다.</p>
+              <div class="bars" id="bars"></div>
+            </div>
+          </div>
+
+          <div style="padding:0 20px 20px">
+            <div class="priority" id="priority" style="display:none">
+              <h3>지금 바로 고칠 3가지</h3>
+              <ol id="priorityList"></ol>
+            </div>
+            <div id="findings"></div>
+          </div>
+        </div>
+
+        <div class="tabpane" id="pane-ai">
+          <div class="ai-empty" id="aiEmpty">
+            AI 심층 진찰은 <b>전환을 막는 요인</b>을 짚고, <b>후킹 헤드라인 3안</b>과 <b>수정 카피</b>, <b>구매 전 질문 Q&amp;A 3개</b>까지 만들어 줍니다.<br>
+            위 <b>AI 연결 설정</b>에서 Gemini 또는 OpenAI 키를 넣고 <b>AI 심층 진찰</b>을 눌러 주세요.<br>
+            <span style="font-size:12px">키가 없다면 탭 상단의 규칙 진단만으로도 충분히 개선할 수 있습니다.</span>
+          </div>
+          <div id="aiResult" style="display:none"></div>
+        </div>
+
+        <div class="tabpane" id="pane-export">
+          <p class="headline-note" style="margin-bottom:12px">지금 화면의 진단 결과를 파일로 저장합니다. 수정 전·후 비교용으로 보관하거나, 디자이너·직원에게 그대로 전달할 수 있습니다.</p>
+          <div class="row">
+            <button class="btn btn--primary" id="btnCopyAll" type="button">📋 전체 결과 복사</button>
+            <button class="btn" id="btnTxt" type="button">⬇ 진단 리포트 .txt</button>
+            <button class="btn" id="btnHtml" type="button">⬇ 진단 리포트 .html</button>
+          </div>
+          <p class="hint">.html 파일은 브라우저에서 열면 표와 색상이 그대로 보이고, 인쇄(PDF 저장)도 됩니다.</p>
+          <div class="pre mt18" id="exportPreview" style="max-height:320px;overflow:auto">아직 진단 결과가 없습니다.</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT: preview -->
+    <aside class="phonewrap">
+      <div class="card">
+        <div class="card__hd"><h2>모바일 미리보기 <span class="sub">— 실제 손님 화면 기준</span></h2></div>
+        <div class="card__bd">
+          <div class="phone">
+            <div class="phone__screen">
+              <div class="phone__bar"><b>스마트스토어</b> · 상품 상세</div>
+              <div class="pv" id="pv">
+                <div class="pv__empty">상품명과 본문을 입력하면<br>손님이 보는 화면으로 보여드립니다.</div>
+              </div>
+            </div>
+          </div>
+          <div class="pvtool">
+            <label class="switch">
+              <input type="checkbox" id="hlLong" checked>
+              <span class="track"></span>
+              <span>긴 문장 표시</span>
+            </label>
+            <span>폭 320px · 15px 기준</span>
+          </div>
+          <div class="minis">
+            <div class="mini"><b id="mChars">0</b><span>공백 제외 글자</span></div>
+            <div class="mini"><b id="mSent">0</b><span>문장 수</span></div>
+            <div class="mini"><b id="mLong">0</b><span>긴 문장(60자↑)</span></div>
+          </div>
+          <p class="hint" style="margin-top:12px">휴대폰 화면에서 한 줄은 약 18~20자입니다. 한 문장이 60자를 넘으면 3줄을 넘어가 손님이 접어 넘기기 쉽습니다.</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>Detail Page Doctor v1.0 · built by Dio · MIT License</div>
+    <div>이 프로그램은 판매자님 브라우저에서만 동작하며, 입력 내용을 외부 서버로 보내지 않습니다.</div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+  <div class="modal__box">
+    <div class="modal__hd"><h3 id="guideTitle">이용 안내</h3><button class="x" data-close="1" type="button">✕</button></div>
+    <div class="modal__bd">
+      <h4>1. 이 프로그램은 무엇인가요</h4>
+      <p>스마트스토어·자사몰 상세페이지 본문을 읽고, 손님이 구매를 망설이는 지점을 규칙으로 찾아 점수와 수정 목록으로 정리해 주는 도구입니다. 설치 없이 이 파일 하나로 동작합니다.</p>
+
+      <h4>2. 두 가지 진찰 방식</h4>
+      <ul>
+        <li><b>규칙 진단(무료·기본)</b> — 문장 길이, 문단 호흡, 수치·근거, 필수 안내(보관·배송·교환·문의), 과장 표현을 35개 규칙으로 검사합니다. 인터넷 없이도 됩니다.</li>
+        <li><b>AI 심층 진찰(선택)</b> — Gemini 또는 OpenAI 키를 넣으면, 규칙이 잡지 못하는 맥락(누구에게 무엇을 파는지)을 읽고 헤드라인·수정 카피·Q&amp;A를 만듭니다.</li>
+      </ul>
+
+      <h4>3. API 키는 어디에 저장되나요</h4>
+      <p>오직 이 브라우저의 저장소(localStorage)에만 남습니다. 진찰을 실행할 때 선택한 AI 서비스(Google 또는 OpenAI)로만 전송되고, 그 외 어디에도 보내지 않습니다. 공용 PC에서는 <b>키 삭제</b>를 눌러 주세요. 이 파일은 서버가 없는 단일 HTML이라, 키가 파일 안에 저장되지 않습니다.</p>
+
+      <h4>4. 무료로 쓰는 방법</h4>
+      <p>Google AI Studio에서 Gemini API 키를 무료로 발급받을 수 있습니다(카드 등록 없이 시작 가능, 무료 한도 내 사용). 한도는 Google 정책에 따라 바뀔 수 있습니다. OpenAI는 별도 크레딧 결제가 필요합니다.</p>
+
+      <h4>5. 결과의 한계</h4>
+      <p>진단은 본문 <b>텍스트</b>만 봅니다. 이미지 속 글자, 사진 품질, 실제 상품의 사실 관계는 판단하지 못합니다. 점수는 참고 지표이며 판매 성과를 약속하지 않습니다. 표시광고 관련 최종 판단은 판매자님과 관계 기관의 몫입니다.</p>
+
+      <h4>6. 저작권</h4>
+      <p>이 프로젝트는 MIT 라이선스로 공개되어 있습니다. 자유롭게 사용·수정·배포할 수 있습니다.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* =========================================================
+     0. 공통 유틸
+     ========================================================= */
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const KEY_S = "suhyeon.diag.settings.v1";
+  const KEY_D = "suhyeon.diag.draft.v1";
+
+  function load(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
+  function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  function nf(n){ return (n||0).toLocaleString("ko-KR"); }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+  function toast(msg){
+    const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove("show"), 2200);
+  }
+  function copyText(text){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(text).then(()=>true).catch(()=>fallbackCopy(text));
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+  function fallbackCopy(text){
+    try{
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position="fixed"; ta.style.left="-9999px";
+      document.body.appendChild(ta); ta.select(); document.execCommand("copy");
+      document.body.removeChild(ta); return true;
+    }catch(e){ return false; }
+  }
+  function download(name, content, mime){
+    const blob = new Blob([content], {type: mime || "text/plain;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 400);
+  }
+  function todayStamp(){
+    const d = new Date(), p = n => String(n).padStart(2,"0");
+    return d.getFullYear() + p(d.getMonth()+1) + p(d.getDate()) + "_" + p(d.getHours()) + p(d.getMinutes());
+  }
+
+  /* =========================================================
+     1. 입력 / 미리보기
+     ========================================================= */
+  const els = {
+    name: $("#pName"), cat: $("#pCat"), price: $("#pPrice"), target: $("#pTarget"), body: $("#pBody"),
+    count: $("#bodyCount"), pv: $("#pv"), hlLong: $("#hlLong"),
+    mChars: $("#mChars"), mSent: $("#mSent"), mLong: $("#mLong")
+  };
+
+  const SAMPLE = {
+    name: "무설탕 수제 그래놀라 500g (오트·아몬드·크랜베리)",
+    cat: "식품 · 가공식품",
+    price: "12900",
+    target: "아침 대용을 찾는 30~40대 직장인, 당 섭취를 줄이려는 분",
+    body: `아침마다 뭘 먹을지 5분씩 고민하고, 결국 빵이나 시리얼로 대충 때우고 계시지 않나요?
+
+우유만 부으면 끝나는 그래놀라 한 그릇이면 30초로 아침이 정리됩니다. 저희 그래놀라는 설탕을 넣지 않고 메이플 시럽만 조금 사용해서 단맛이 오래 남지 않고 깔끔합니다.
+
+■ 이렇게 만들었습니다
+오트 65%, 아몬드 12%, 크랜베리 10%, 호박씨 8% 비율로 직접 배합하고 160도에서 40분간 두 번에 나눠 구워, 겉은 바삭하고 속은 촉촉하게 잡았습니다. 한 번에 다 구우면 겉만 타고 속이 눅눅해지기 때문에 번거롭더라도 두 번으로 나눠 굽습니다.
+
+시중 제품과 가장 큰 차이는 겉면을 코팅하지 않는다는 점입니다. 코팅 그래놀라는 바삭하지만 시간이 지나면 눅눅해지고 단맛이 강하게 남습니다. 저희는 코팅을 하지 않아 우유에 넣으면 조금 더 빨리 불지만, 그 대신 곡물과 견과의 향이 그대로 올라옵니다.
+
+■ 구성
+본품 500g × 1봉 / 오트·아몬드·크랜베리·호박씨 / 원산지: 국내산 오트, 미국산 아몬드
+
+■ 이렇게 드세요
+하루 한 그릇 50g 기준으로 약 10회분입니다. 우유나 요거트에 넣어 드시고, 샐러드 위에 뿌려도 잘 어울립니다. 아이들이 먹기에도 부담이 없어 가족 단위로 구매하시는 경우가 많습니다. 선물용으로도 많이 찾으시는데 포장이 깔끔해서 답례품으로 주문하시는 분들도 계십니다.
+
+■ 보관 방법
+직사광선을 피해 서늘한 곳에 두시고, 개봉 후에는 밀폐 용기에 담아 냉장 보관해 주세요. 개봉 후 3주 이내에 드시는 것을 권합니다.
+
+■ 배송 안내
+평일 오후 2시 이전 결제 시 당일 출고되며, 주말·공휴일 주문은 다음 영업일에 출고됩니다. 택배비는 3,000원이고 3만 원 이상 구매 시 무료입니다.
+
+많은 분들이 재구매해 주시고 후기도 꾸준히 쌓이고 있습니다. 저희 제품이 최고의 그래놀라라고 자부할 수는 없지만, 첨가물을 줄이고 싶은 분들께는 분명 좋은 선택이 될 것이라고 생각합니다. 가격은 12,900원입니다.`
+  };
+
+  function readInput(){
+    return {
+      name: els.name.value.trim(),
+      cat: els.cat.value,
+      price: els.price.value ? Number(els.price.value) : 0,
+      target: els.target.value.trim(),
+      body: els.body.value
+    };
+  }
+
+  function splitSentences(text){
+    const out = [];
+    text.split(/\n+/).forEach(line => {
+      let buf = "";
+      for(let i = 0; i < line.length; i++){
+        const ch = line[i];
+        buf += ch;
+        if(/[.!?。！？]/.test(ch)){ out.push(buf.trim()); buf = ""; }
+      }
+      if(buf.trim()) out.push(buf.trim());
+    });
+    return out.filter(Boolean);
+  }
+  function splitParas(text){
+    return text.split(/\n+/).map(s => s.trim()).filter(Boolean);
+  }
+
+  let hlOn = true;
+  function renderPreview(){
+    const inp = readInput();
+    const bodyText = inp.body.trim();
+    const sentences = splitSentences(bodyText);
+    const paras = splitParas(bodyText);
+    const chars = bodyText.replace(/\s/g, "").length;
+    const longSents = sentences.filter(s => s.replace(/\s/g,"").length > 60).length;
+
+    els.mChars.textContent = nf(chars);
+    els.mSent.textContent = nf(sentences.length);
+    els.mLong.textContent = nf(longSents);
+    els.count.textContent = nf(chars) + "자 · " + paras.length + "문단";
+
+    if(!inp.name && !bodyText){
+      els.pv.innerHTML = '<div class="pv__empty">상품명과 본문을 입력하면<br>손님이 보는 화면으로 보여드립니다.</div>';
+      return;
+    }
+    let html = "";
+    if(inp.name) html += '<div class="pv__name">' + esc(inp.name) + '</div>';
+    if(inp.price) html += '<div class="pv__price">' + nf(inp.price) + '원<small>배송비 별도</small></div>';
+    if(bodyText){
+      html += '<div class="pv__body">' + bodyText.split(/\n/).map(line => {
+        if(!hlOn) return esc(line);
+        const parts = line.match(/[^.!?。！？]+[.!?。！？]?/g) || [line];
+        let out = "";
+        parts.forEach(p => {
+          const core = p.replace(/\s/g,"").length;
+          out += (core > 60 ? '<mark>' + esc(p) + '</mark>' : esc(p));
+        });
+        return out;
+      }).join("\n") + '</div>';
+    }
+    els.pv.innerHTML = html;
+  }
+
+  function saveDraft(){
+    save(KEY_D, readInput());
+  }
+  function restoreDraft(){
+    const d = load(KEY_D, null);
+    if(!d) return;
+    els.name.value = d.name || "";
+    els.cat.value = d.cat || "";
+    els.price.value = d.price || "";
+    els.target.value = d.target || "";
+    els.body.value = d.body || "";
+  }
+
+  ["input","change"].forEach(ev => {
+    [els.name, els.cat, els.price, els.target, els.body].forEach(el => {
+      if(!el) return;
+      el.addEventListener(ev, () => { renderPreview(); clearTimeout(saveDraft._t); saveDraft._t = setTimeout(saveDraft, 500); });
+    });
+  });
+  els.hlLong.addEventListener("change", () => { hlOn = els.hlLong.checked; renderPreview(); });
+
+  /* =========================================================
+     2. 규칙 엔진
+     ========================================================= */
+  const BANNED = [
+    {w:"최고", alt:"가장 만족스러운 / 추천하는"},
+    {w:"최상", alt:"좋은"},
+    {w:"최상급", alt:"상급"},
+    {w:"최저가", alt:"합리적인 가격"},
+    {w:"1위", alt:"많이 찾는"},
+    {w:"국내최초", alt:"이례적인"},
+    {w:"국내 최초", alt:"이례적인"},
+    {w:"세계최초", alt:"이례적인"},
+    {w:"유일", alt:"드문"},
+    {w:"완벽", alt:"꼼꼼한"},
+    {w:"100%", alt:"대부분"},
+    {w:"무조건", alt:"대부분"},
+    {w:"보장", alt:"안심"},
+    {w:"특효", alt:"도움이 되는"},
+    {w:"부작용 없", alt:"개인차가 있는"},
+    {w:"다이어트 보장", alt:"가벼운"},
+    {w:"최강", alt:"든든한"},
+    {w:"압도적", alt:"눈에 띄는"},
+    {w:"전혀", alt:"거의"},
+    {w:"절대", alt:"가급적"}
+  ];
+
+  const KW = {
+    storage: ["보관","냉장","냉동","실온","유통기한","소비기한","개봉 후"],
+    ship: ["배송","택배","출고","도착","발송","무료배송","배송비"],
+    return: ["교환","환불","반품","취소"],
+    contact: ["문의","FAQ","카카오","카톡","채팅","이메일","전화","고객센터"],
+    spec: ["구성","세트","중량","사이즈","소재","원산지","성분","용량","g","kg","ml"],
+    trust: ["후기","리뷰","재구매","누적","인증","수상","특허","검사","시험성적","HACCP"],
+    diff: ["다르","차이","비교","타사","기존","대신"],
+    cta: ["주문","구매","장바구니","담기","바로","지금","신청"],
+    target: ["선물","답례","아이","어른","직장인","학생","커플","부모님","기념일","아침","출근"]
+  };
+
+  function countKw(text, arr, max){
+    let hit = [], n = 0;
+    arr.forEach(k => { if(text.indexOf(k) > -1){ n++; if(hit.length < (max||3)) hit.push(k); } });
+    return {n:n, hit:hit};
+  }
+
+  function analyze(inp){
+    const body = inp.body || "";
+    const plain = body.replace(/\s+/g," ").trim();
+    const noSpace = plain.replace(/\s/g,"");
+    const chars = noSpace.length;
+    const paras = splitParas(body);
+    const sentences = splitSentences(body);
+    const findings = [];
+    const cats = [];
+
+    const add = (level, cat, title, detail, fix) => findings.push({level, cat, title, detail, fix: fix||""});
+
+    /* ---- A. 가독성 (25) ---- */
+    let a1 = 0, a2 = 0, a3 = 0;
+    if(chars === 0) a1 = 0;
+    else if(chars < 300) a1 = 8;
+    else if(chars < 800) a1 = 12;
+    else if(chars <= 2800) a1 = 15;
+    else if(chars <= 4200) a1 = 11;
+    else a1 = 6;
+    if(chars === 0){
+      add("fail","가독성","본문이 비어 있습니다","진단할 본문 텍스트가 없습니다. 상세페이지 글자를 붙여넣어 주세요.","이미지에만 글자가 있다면, 핵심 문구 30줄 정도를 텍스트로 옮겨 적는 것만으로도 진단이 가능합니다.");
+    } else if(chars < 300){
+      add("fail","가독성","본문이 너무 짧습니다 (" + nf(chars) + "자)","모바일에서 스크롤 두 번이면 끝나는 분량입니다. 무엇을 파는지·왜 사야 하는지가 남지 않습니다.","최소 800자, 권장 1,200~2,500자. ① 누구에게 필요한지 ② 무엇이 다른지 ③ 어떻게 쓰는지 ④ 안내 4덩어리로 채워 보세요.");
+    } else if(chars > 4200){
+      add("warn","가독성","본문이 깁니다 (" + nf(chars) + "자)","4,200자를 넘으면 모바일에서 이탈이 늘어납니다. 특히 같은 말이 반복되면 더 빠르게 접힙니다.","상단 3화면(약 800자)에 핵심을 몰아넣고, 나머지는 접기(더보기)나 표로 정리하세요.");
+    } else if(chars < 800){
+      add("warn","가독성","본문이 다소 짧습니다 (" + nf(chars) + "자)","구매 판단에 필요한 정보가 부족할 수 있습니다. 특히 가격·구성·사용법 설명이 짧으면 문의로 이어집니다.","800자 이상으로 늘리되, 구성·사용법·보관·배송 안내를 한 문단씩만 보강해 보세요.");
+    } else {
+      add("pass","가독성","본문 분량이 적절합니다 (" + nf(chars) + "자)","모바일에서 읽기에 무리 없는 분량입니다.","분량은 유지하고, 아래 문단·문장 지적만 다듬으세요.");
+    }
+
+    const longParas = paras.filter(p => p.replace(/\s/g,"").length > 220);
+    if(paras.length){
+      if(longParas.length === 0) a2 = 5;
+      else if(longParas.length <= 2) a2 = 3;
+      else a2 = 1;
+      if(longParas.length > 0){
+        const sample = longParas[0].replace(/\s+/g," ").slice(0, 42);
+        add(longParas.length >= 3 ? "fail":"warn","가독성",
+          "긴 문단 " + longParas.length + "곳 (220자 초과)",
+          "한 문단이 220자를 넘으면 모바일에서 10줄 이상 이어집니다. 손님은 문단 단위로 끊어 읽기 때문에, 덩어리가 크면 읽지 않고 넘깁니다. 예: “" + sample + "…”",
+          "3~4문장마다 줄바꿈해 문단을 3~5줄로 끊어 주세요. 소제목(■ 구성 / ■ 보관법)을 넣으면 더 빨리 읽힙니다.");
+      } else {
+        add("pass","가독성","문단 길이가 고르게 끊겨 있습니다","220자를 넘는 문단이 없습니다.","좋습니다. 소제목만 한두 개 추가하면 스크롤 중 위치를 잡기 쉬워집니다.");
+      }
+    }
+
+    const longS = sentences.filter(s => s.replace(/\s/g,"").length > 60);
+    const ratio = sentences.length ? longS.length / sentences.length : 0;
+    if(!sentences.length) a3 = 0;
+    else if(ratio < 0.15) a3 = 5;
+    else if(ratio < 0.35) a3 = 3;
+    else a3 = 1;
+    if(sentences.length){
+      if(longS.length > 0){
+        add(longS.length >= 4 ? "warn":"warn","가독성",
+          "60자를 넘는 문장 " + longS.length + "개 (" + Math.round(ratio*100) + "%)",
+          "휴대폰 한 줄은 18~20자입니다. 60자 문장은 3줄을 넘어가 손님이 호흡을 잃습니다. 예: “" + longS[0].replace(/\s+/g," ").slice(0, 50) + "…”",
+          "한 문장은 2줄(약 40자) 이내로 끊으세요. 접속사(그리고, 하지만, 또한) 앞에서 줄을 바꾸면 자연스럽게 나뉩니다.");
+      } else {
+        add("pass","가독성","문장 길이가 짧고 리듬이 좋습니다","60자를 넘는 문장이 없습니다.","좋습니다. 이 리듬을 유지하세요.");
+      }
+    }
+    cats.push({label:"가독성", score:a1+a2+a3, max:25});
+
+    /* ---- B. 정보 충실도 (25) ---- */
+    let b1 = 0, b2 = 0, b3 = 0, b4 = 0;
+    const numMatches = plain.match(/\d[\d,.]*\s*(원|g|kg|ml|L|%|개|호|cm|mm|분|시간|일|주|개월|년|인분|매|장|포|봉|세트)?/g) || [];
+    const numCount = numMatches.length;
+    if(chars === 0) b1 = 0;
+    else if(numCount >= 6) b1 = 8;
+    else if(numCount >= 3) b1 = 6;
+    else if(numCount >= 1) b1 = 3;
+    else b1 = 1;
+    if(chars > 0){
+      if(numCount >= 3){
+        add("pass","정보 충실도","수치·근거가 " + numCount + "곳 있습니다","가격·중량·기간 같은 숫자가 들어가 있어 신뢰를 만듭니다.","좋습니다. 수치 옆에 ‘왜 그 수치인지’ 한 줄씩 붙이면 더 강해집니다.");
+      } else {
+        add("warn","정보 충실도","수치·근거가 부족합니다 (" + numCount + "곳)",
+          "‘맛있다·좋다’는 판매자 말이고, ‘중량 500g·40분 2회 굽기·한 봉지 10회분’은 손님이 비교할 수 있는 정보입니다.",
+          "중량·개수·사용 횟수·제조/소요 시간·원산지 중 3개 이상을 숫자로 적어 보세요. 예: “500g · 1회 50g 기준 약 10회분”");
+      }
+    }
+
+    const spec = countKw(plain, KW.spec);
+    b2 = spec.n >= 2 ? 6 : (spec.n === 1 ? 3 : 0);
+    if(chars > 0){
+      if(spec.n >= 2){
+        add("pass","정보 충실도","구성·스펙 설명이 있습니다","" + spec.hit.join(", ") + " 항목이 확인됩니다.","표(구성/중량/원산지/보관)로 정리하면 스캔 속도가 올라갑니다.");
+      } else {
+        add("fail","정보 충실도","구성·스펙 정보가 거의 없습니다","무엇이 몇 개 들어 있는지, 크기·중량이 얼마인지 알 수 없으면 손님은 채팅으로 묻습니다. 그 사이에 이탈합니다.",
+          "‘구성: 본품 500g ×1 / 중량: 500g / 원산지: ○○ / 소재: ○○’ 형태로 4줄 표를 넣으세요. 문의 3건이 줄어듭니다.");
+      }
+    }
+
+    const tgt = countKw(plain, KW.target);
+    b3 = tgt.n >= 1 ? 5 : 1;
+    if(chars > 0){
+      if(tgt.n >= 1){
+        add("pass","정보 충실도","사용 상황·타겟이 드러납니다","" + tgt.hit.join(", ") + " 표현이 있습니다.","좋습니다. “누가, 언제 쓰는지” 한 문장을 첫 문단에 넣으면 더 좋습니다.");
+      } else {
+        add("warn","정보 충실도","누가 쓰는 물건인지 드러나지 않습니다","손님은 자기 상황과 겹치는 문장을 찾습니다. ‘아침·선물·아이·직장인’ 같은 단어가 없으면 남의 이야기로 읽힙니다.",
+          "첫 3문장 안에 “아침을 거르는 직장인이라면” 같은 대상 문장을 넣어 주세요.");
+      }
+    }
+
+    const firstPara = (paras[0] || "").replace(/\s+/g," ");
+    let firstScore = 0;
+    if(firstPara){
+      const hasHook = /[?？]/.test(firstPara) || /\d/.test(firstPara) || /(고민|문제|불편|아쉬|힘들|때문|왜)/.test(firstPara);
+      if(firstPara.length <= 120 && hasHook) firstScore = 6;
+      else if(hasHook) firstScore = 4;
+      else if(firstPara.length <= 120) firstScore = 3;
+      else firstScore = 1;
+      if(firstScore <= 3){
+        add("warn","정보 충실도","첫 문단이 후킹 역할을 못 합니다","첫 3줄에서 ‘내 이야기다’라고 느끼지 못하면 스크롤은 아래로만 갑니다. 지금 첫 문단은 " + firstPara.length + "자입니다.",
+          "첫 문단을 2줄 이내의 문제 제기로 바꿔 보세요. 예: “아침마다 뭘 먹을지 5분씩 고민하시나요?”");
+      } else {
+        add("pass","정보 충실도","첫 문단이 문제를 먼저 던집니다","첫 문단이 짧고 질문·숫자·문제 중 하나를 포함합니다.","좋습니다. 이 구조를 유지하세요.");
+      }
+    }
+    b4 = firstScore;
+    cats.push({label:"정보 충실도", score:b1+b2+b3+b4, max:25});
+
+    /* ---- C. 필수 안내 (20) ---- */
+    const checks = [
+      {k:"storage", label:"보관·유통기한 안내", fix:"“보관: 실온 ○일 / 냉장 ○일, 개봉 후 밀폐 보관”처럼 기간을 숫자로 적어 주세요. 식품은 특히 문의가 가장 많은 항목입니다."},
+      {k:"ship", label:"배송 안내", fix:"“평일 오후 2시 이전 결제 시 당일 출고 / 주말·공휴일은 다음 영업일” 형태로 기준 시간을 적어 주세요."},
+      {k:"return", label:"교환·환불 안내", fix:"“수령 후 7일 내 교환·환불 가능, 단 식품은 개봉 시 제한”처럼 조건을 먼저 밝히면 분쟁이 줄어듭니다."},
+      {k:"contact", label:"문의 창구(FAQ)", fix:"“문의: 카카오채널 ○○ / 평일 10~18시”처럼 연락 방법과 응답 시간을 적어 주세요."}
+    ];
+    let cScore = 0;
+    const missing = [];
+    checks.forEach(c => {
+      const kw = countKw(plain, KW[c.k]);
+      if(kw.n > 0){ cScore += 5; }
+      else { missing.push(c); }
+    });
+    if(chars > 0){
+      if(missing.length === 0){
+        add("pass","필수 안내","보관·배송·교환·문의 안내가 모두 있습니다","구매 후 발생하는 문의의 대부분이 이 4가지입니다.","좋습니다. 각 안내를 표로 묶으면 찾기 쉬워집니다.");
+      } else {
+        missing.forEach(m => {
+          add("fail","필수 안내", m.label + " 누락", "이 항목이 없으면 손님이 채팅으로 묻습니다. 판매자는 같은 답을 반복하고, 손님은 기다리는 동안 마음이 식습니다.", m.fix);
+        });
+      }
+    }
+    cats.push({label:"필수 안내", score:cScore, max:20});
+
+    /* ---- D. 신뢰·설득 (20) ---- */
+    let dTr = 0, dDiff = 0, dCta = 0, dPrice = 0;
+    const tr = countKw(plain, KW.trust);
+    dTr = tr.n > 0 ? 6 : 0;
+    if(chars > 0){
+      if(tr.n > 0) add("pass","신뢰 요소","후기·인증 등 신뢰 근거가 있습니다","" + tr.hit.join(", ") + " 표현이 확인됩니다.","숫자를 붙이면 더 강해집니다. 예: “누적 후기 320건 · 재구매율 41%”");
+      else add("warn","신뢰 요소","신뢰 근거가 없습니다","후기·인증·수상·검사 결과 중 하나도 없으면, 손님은 판매자 주장만으로 판단해야 합니다.","실제 수치만 쓰세요. “누적 판매 ○건 · 후기 ○건”처럼 확인 가능한 숫자 하나면 충분합니다.");
+    }
+    const df = countKw(plain, KW.diff);
+    dDiff = df.n > 0 ? 4 : 0;
+    if(chars > 0 && df.n === 0){
+      add("warn","신뢰 요소","다른 제품과 무엇이 다른지 없습니다","비슷한 상품이 수십 개 있는 카테고리에서는 ‘차이’가 곧 구매 이유입니다.","“타사 제품과 달리 ○○을 하지 않습니다” 한 줄을 넣어 보세요. 비교 대상은 이름 없이 ‘일반적으로’로 써도 됩니다.");
+    }
+    const ct = countKw(plain, KW.cta);
+    dCta = ct.n > 0 ? 5 : 1;
+    if(chars > 0 && ct.n === 0){
+      add("warn","신뢰 요소","구매를 이끄는 문장(CTA)이 없습니다","본문이 설명으로 끝나면 손님은 ‘그래서 뭘 하지’에서 멈춥니다.","마지막 3줄에 “오늘 주문하면 내일 출고됩니다. 아래 장바구니 담기를 눌러 주세요.” 같은 행동 문장을 넣으세요.");
+    }
+    // 가격 정합성
+    if(inp.price > 0 && chars > 0){
+      const priceNums = [];
+      splitSentences(plain).forEach(s => {
+        if(/배송|택배|무료|할인|쿠폰|적립|정가|원가|사은품/.test(s)) return;
+        (s.match(/\d[\d,]{2,}\s*원/g) || []).forEach(m => {
+          const n = Number(m.replace(/[^\d]/g,""));
+          if(n >= 1000 && n !== inp.price) priceNums.push(n);
+        });
+      });
+      const others = priceNums.filter((n,i) => priceNums.indexOf(n) === i);
+      if(others.length){
+        dPrice = 3;
+        add("warn","신뢰 요소","본문 금액이 판매가와 다를 수 있습니다","입력한 판매가는 " + nf(inp.price) + "원인데, 본문에 다른 금액(" + nf(others[0]) + "원)이 보입니다.옵션가·정가 표기라면 괜찮지만, 오래된 가격이 남아 있으면 문의가 됩니다.",
+          "판매가를 바꿨다면 본문의 금액도 함께 고쳐 주세요. 정가 표기라면 “정가 ○○원 → 판매가 ○○원”처럼 두 숫자를 나란히 쓰세요.");
+      } else {
+        dPrice = 5;
+      }
+    } else if(chars > 0){
+      dPrice = 3;
+    }
+    cats.push({label:"신뢰·설득", score:dTr+dDiff+dCta+dPrice, max:20});
+
+    /* ---- E. 표현 안전성 (10) ---- */
+    let eScore = 0;
+    const hits = [];
+    BANNED.forEach(b => {
+      const idx = plain.indexOf(b.w);
+      if(idx > -1) hits.push({word:b.w, alt:b.alt, ctx:plain.slice(Math.max(0,idx-14), idx + b.w.length + 14)});
+    });
+    if(!chars) eScore = 0;
+    else if(hits.length === 0) eScore = 10;
+    else if(hits.length <= 2) eScore = 6;
+    else if(hits.length <= 5) eScore = 3;
+    else eScore = 0;
+    if(chars > 0){
+      if(hits.length === 0){
+        add("pass","표현 안전성","과장·금지 표현이 발견되지 않았습니다","‘최고·100%·보장’ 같은 단정 표현이 없습니다.","좋습니다. 수치와 조건으로만 말하는 습관을 유지하세요.");
+      } else {
+        const uniq = [];
+        hits.forEach(h => { if(!uniq.some(u => u.word === h.word)) uniq.push(h); });
+        uniq.slice(0,6).forEach(h => {
+          add(hits.length >= 3 ? "fail":"warn","표현 안전성",
+            "과장 표현: “" + h.word + "”",
+            "문맥: …" + h.ctx.replace(/\s+/g," ") + "…  ·  표시광고에서 문제가 되기 쉬운 단정 표현입니다.",
+            "대체 표현: “" + h.alt + "”. 근거가 없다면 빼는 편이 안전합니다.");
+        });
+      }
+    }
+    cats.push({label:"표현 안전성", score:eScore, max:10});
+
+    /* ---- 합계 ---- */
+    const total = cats.reduce((s,c) => s + c.score, 0);
+    let grade, gcls;
+    if(total >= 85){ grade = "A · 좋음"; gcls = "grade--a"; }
+    else if(total >= 70){ grade = "B · 양호"; gcls = "grade--b"; }
+    else if(total >= 55){ grade = "C · 보완 필요"; gcls = "grade--c"; }
+    else { grade = "D · 먼저 손봐야 함"; gcls = "grade--d"; }
+
+    const order = {fail:0, warn:1, pass:2};
+    findings.sort((a,b) => order[a.level] - order[b.level]);
+
+    const priorities = findings.filter(f => f.level !== "pass").slice(0,3).map(f => ({title:f.title, fix:f.fix || f.detail}));
+
+    return {total, grade, gcls, cats, findings, priorities, chars, paras:paras.length, sentences:sentences.length, longSents:longS.length, price:inp.price, name:inp.name};
+  }
+
+  /* =========================================================
+     3. 결과 렌더
+     ========================================================= */
+  let lastResult = null;
+  let lastAI = null;
+
+  function renderResult(r){
+    lastResult = r;
+    $("#result").classList.add("show");
+
+    // gauge
+    const arc = $("#gaugeArc");
+    const C = 2 * Math.PI * 72;
+    arc.setAttribute("stroke-dasharray", C.toFixed(1));
+    arc.setAttribute("stroke-dashoffset", C.toFixed(1));
+    setTimeout(() => { arc.setAttribute("stroke-dashoffset", (C * (1 - r.total/100)).toFixed(1)); }, 30);
+    const color = r.total >= 85 ? "#15803D" : r.total >= 70 ? "#0E9F9A" : r.total >= 55 ? "#D97706" : "#DC2626";
+    arc.setAttribute("stroke", color);
+
+    // number count-up
+    const numEl = $("#scoreNum");
+    let cur = 0;
+    clearInterval(renderResult._t);
+    renderResult._t = setInterval(() => {
+      cur += Math.max(1, Math.round((r.total - cur) / 8));
+      if(cur >= r.total){ cur = r.total; clearInterval(renderResult._t); }
+      numEl.textContent = cur;
+    }, 30);
+    numEl.style.color = color;
+
+    const gp = $("#gradePill");
+    gp.className = "grade " + r.gcls;
+    gp.textContent = r.grade;
+
+    const noteMap = [];
+    if(r.total >= 85) noteMap.push("구조가 잘 잡혀 있습니다. 남은 것은 문장 다듬기와 수치 보강입니다.");
+    else if(r.total >= 70) noteMap.push("기본기는 갖춰져 있습니다. 아래 ‘주의’ 항목만 처리해도 읽는 흐름이 달라집니다.");
+    else if(r.total >= 55) noteMap.push("팔리지 않는 이유가 본문 안에 있습니다. 빨간 항목부터 순서대로 고쳐 주세요.");
+    else noteMap.push("지금 상태로는 손님이 3줄 안에 나갑니다. 필수 안내와 첫 문단부터 다시 잡아야 합니다.");
+    if(r.longSents > 0) noteMap.push("긴 문장 " + r.longSents + "개는 모바일에서 3줄을 넘습니다.");
+    $("#headlineNote").textContent = noteMap.join(" ");
+
+    // bars
+    $("#bars").innerHTML = r.cats.map(c => {
+      const pct = c.max ? Math.round(c.score / c.max * 100) : 0;
+      const bc = pct >= 85 ? "#15803D" : pct >= 65 ? "#0E9F9A" : pct >= 45 ? "#D97706" : "#DC2626";
+      return '<div class="barrow"><span class="nm">' + esc(c.label) + '</span>' +
+        '<span class="barsvg"><i style="width:' + pct + '%;background:' + bc + '"></i></span>' +
+        '<span class="vl">' + c.score + '/' + c.max + '</span></div>';
+    }).join("");
+
+    // priority
+    const pri = $("#priority");
+    if(r.priorities.length){
+      pri.style.display = "block";
+      $("#priorityList").innerHTML = r.priorities.map(p =>
+        '<li><b>' + esc(p.title) + '</b><br>' + esc(p.fix || "") + '</li>').join("");
+    } else {
+      pri.style.display = "none";
+    }
+
+    // findings
+    const groups = [
+      {level:"fail", title:"반드시 고칠 것"},
+      {level:"warn", title:"고치면 좋아질 것"},
+      {level:"pass", title:"잘 되어 있는 것"}
+    ];
+    $("#findings").innerHTML = groups.map(g => {
+      const items = r.findings.filter(f => f.level === g.level);
+      if(!items.length) return "";
+      return '<div class="fgroup"><h4>' + g.title + ' · ' + items.length + '</h4><div class="find">' +
+        items.map(f =>
+          '<div class="fitem"><div class="fitem__top"><span class="pill pill--' + f.level + '">' +
+          (f.level === "fail" ? "고침" : f.level === "warn" ? "주의" : "통과") + '</span>' + esc(f.title) + '</div>' +
+          '<p>' + esc(f.detail) + '</p>' +
+          (f.fix ? '<div class="fix">→ ' + esc(f.fix) + '</div>' : "") + '</div>').join("") +
+        '</div></div>';
+    }).join("");
+
+    // export preview
+    $("#exportPreview").textContent = buildTextReport(r, lastAI);
+    updateBadge();
+  }
+
+  function updateBadge(){
+    const b = $("#provBadge");
+    const st = getSettings();
+    if(st.provider === "offline" || !st.key){
+      b.textContent = "오프라인 규칙 진단 모드";
+      b.classList.remove("on");
+    } else {
+      b.textContent = (st.provider === "gemini" ? "Gemini" : "OpenAI") + " 연결됨";
+      b.classList.add("on");
+    }
+  }
+
+  /* =========================================================
+     4. AI 설정
+     ========================================================= */
+  const providerModels = {
+    gemini: ["gemini-2.5-flash","gemini-flash-latest","gemini-2.5-pro","gemini-2.0-flash"],
+    openai: ["gpt-4o-mini","gpt-4o","gpt-4.1-mini"]
+  };
+
+  function getSettings(){
+    const s = load(KEY_S, {});
+    return {
+      provider: s.provider || "offline",
+      key: s.key || "",
+      model: s.model || "",
+      custom: s.custom || ""
+    };
+  }
+  function setStatus(msg, type){
+    const el = $("#keyStatus");
+    el.className = "status show " + (type || "info");
+    el.textContent = msg;
+  }
+  function syncProvUI(){
+    const p = (document.querySelector('input[name=prov]:checked') || {}).value || "offline";
+    $("#aiFields").style.display = p === "offline" ? "none" : "block";
+    const sel = $("#model");
+    sel.innerHTML = providerModels[p] ? providerModels[p].map(m => '<option value="' + m + '">' + m + '</option>').join("") : "";
+    const st = getSettings();
+    if(st.provider === p && st.model){
+      if(providerModels[p] && providerModels[p].indexOf(st.model) > -1) sel.value = st.model;
+      else {
+        const opt = document.createElement("option");
+        opt.value = st.model; opt.textContent = st.model + " (저장됨)";
+        sel.appendChild(opt); sel.value = st.model;
+      }
+    }
+  }
+
+  function initSettings(){
+    const st = getSettings();
+    const radio = document.querySelector('input[name=prov][value="' + st.provider + '"]');
+    if(radio) radio.checked = true;
+    $("#apiKey").value = st.key || "";
+    syncProvUI();
+    if(st.model) $("#model").value = st.model;
+    if(st.custom){ $("#customModel").value = st.custom; $("#customModelWrap").style.display = "block"; }
+    updateBadge();
+  }
+
+  $$('input[name=prov]').forEach(r => r.addEventListener("change", () => {
+    syncProvUI();
+    $("#customModelWrap").style.display = "none";
+  }));
+
+  $("#btnShowKey").addEventListener("click", () => {
+    const k = $("#apiKey");
+    const isPw = k.type === "password";
+    k.type = isPw ? "text" : "password";
+    $("#btnShowKey").textContent = isPw ? "가리기" : "보기";
+  });
+
+  $("#btnSaveKey").addEventListener("click", () => {
+    const p = (document.querySelector('input[name=prov]:checked') || {}).value || "offline";
+    const key = $("#apiKey").value.trim();
+    let model = $("#model").value;
+    const custom = $("#customModel").value.trim();
+    if(custom) model = custom;
+    if(p !== "offline" && !key){
+      setStatus("API 키를 입력해 주세요. 키가 없으면 오프라인 규칙 진단만 사용할 수 있습니다.", "err");
+      return;
+    }
+    if(p !== "offline" && !model){
+      setStatus("모델을 선택해 주세요.", "err");
+      return;
+    }
+    save(KEY_S, {provider:p, key:key, model:model, custom:custom});
+    setStatus("저장했습니다. 이 브라우저에만 보관됩니다. 이제 ‘AI 심층 진찰’을 쓸 수 있습니다.", "ok");
+    updateBadge();
+  });
+
+  $("#btnClearKey").addEventListener("click", () => {
+    save(KEY_S, {provider:(document.querySelector('input[name=prov]:checked')||{}).value || "offline", key:"", model:""});
+    $("#apiKey").value = "";
+    setStatus("저장된 키를 삭제했습니다.", "info");
+    updateBadge();
+  });
+
+  $("#btnTest").addEventListener("click", async () => {
+    const p = (document.querySelector('input[name=prov]:checked') || {}).value;
+    const key = $("#apiKey").value.trim();
+    if(p === "offline"){ setStatus("오프라인 모드는 연결 테스트가 필요 없습니다. 바로 규칙 진단을 쓰세요.", "info"); return; }
+    if(!key){ setStatus("API 키를 먼저 입력해 주세요.", "err"); return; }
+    setStatus("연결 확인 중…", "info");
+    try{
+      const models = p === "gemini" ? await geminiModels(key) : await openaiModels(key);
+      if(!models.length) throw new Error("사용 가능한 모델을 찾지 못했습니다.");
+      const sel = $("#model");
+      sel.innerHTML = models.map(m => '<option value="' + m + '">' + m + '</option>').join("");
+      $("#customModelWrap").style.display = "block";
+      $("#modelHint").textContent = "이 키로 쓸 수 있는 모델 " + models.length + "개를 불러왔습니다. 아래에서 고르세요.";
+      setStatus("연결 성공! 모델 " + models.length + "개를 불러왔습니다. ‘설정 저장’을 한 번 눌러 주세요.", "ok");
+    }catch(err){
+      setStatus("연결 실패: " + err.message + "\n키를 다시 확인하거나, 잠시 후 다시 시도해 주세요.", "err");
+    }
+  });
+
+  async function geminiModels(key){
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(key));
+    const j = await r.json();
+    if(!r.ok) throw new Error(j.error && j.error.message ? j.error.message : ("HTTP " + r.status));
+    return (j.models || [])
+      .filter(m => (m.supportedGenerationMethods || []).indexOf("generateContent") > -1)
+      .map(m => (m.name || "").replace(/^models\//,""))
+      .filter(n => n && n.indexOf("embedding") === -1)
+      .slice(0, 30);
+  }
+  async function openaiModels(key){
+    const r = await fetch("https://api.openai.com/v1/models", {headers:{Authorization:"Bearer " + key}});
+    const j = await r.json();
+    if(!r.ok) throw new Error(j.error && j.error.message ? j.error.message : ("HTTP " + r.status));
+    const ids = (j.data || []).map(m => m.id);
+    const pref = ["gpt-4o-mini","gpt-4o","gpt-4.1-mini","gpt-4.1","o4-mini"];
+    const out = pref.filter(id => ids.indexOf(id) > -1);
+    ids.filter(id => /^(gpt-|o\d)/.test(id) && out.indexOf(id) === -1).slice(0,20).forEach(id => out.push(id));
+    return out;
+  }
+
+  /* =========================================================
+     5. AI 호출
+     ========================================================= */
+  function buildAIPrompt(inp, rule){
+    const missing = rule.findings.filter(f => f.level !== "pass").map(f => "- " + f.title + ": " + f.detail).join("\n");
+    return [
+      "너는 한국 스마트스토어 상세페이지를 10년 진단해 온 카피라이터다.",
+      "아래 상품의 상세페이지 본문을 읽고, 실제 구매 전환을 막는 요인을 분석해 JSON으로만 답하라.",
+      "",
+      "[상품 정보]",
+      "상품명: " + (inp.name || "(없음)"),
+      "카테고리: " + (inp.cat || "(없음)"),
+      "판매가: " + (inp.price ? nf(inp.price) + "원" : "(없음)"),
+      "타겟/특장점: " + (inp.target || "(없음)"),
+      "",
+      "[상세페이지 본문]",
+      inp.body.slice(0, 6000),
+      "",
+      "[규칙 엔진이 이미 찾은 문제]",
+      missing || "(없음)",
+      "",
+      "요구사항:",
+      "1. summary: 2문장 이내 총평. 판매자가 바로 이해할 말로.",
+      "2. problems: 전환을 막는 요인 4~5개. 각 항목은 title(12자 이내), why(왜 손님이 멈추는지 1~2문장), fix(구체적 수정 방법 1~2문장).",
+      "3. headlines: 클릭하고 싶어지는 후킹 헤드라인 3안. 서로 다른 각도(문제 제기형/수치·구체형/대상 호명형). 25자 이내.",
+      "4. rewritten: 상세페이지 상단 3화면 분량의 수정 카피. 실제로 붙여넣을 수 있게 문단으로. 확인되지 않은 사실(원산지·인증·수치)은 만들지 말고 [ ] 자리표시자로 남겨라.",
+      "5. qa: 구매 전 손님이 실제로 물을 질문 3개와 답변. 답을 모르면 [확인 필요]로 표시.",
+      "6. 점수는 매기지 마라. 과장·보장 표현(최고, 100%, 보장)은 쓰지 마라.",
+      "",
+      "출력은 아래 형식의 JSON만. 다른 텍스트 금지.",
+      '{"summary":"","problems":[{"title":"","why":"","fix":""}],"headlines":["","",""],"rewritten":"","qa":[{"q":"","a":""}]}'
+    ].join("\n");
+  }
+
+  async function callGemini(key, model, prompt){
+    try{
+      return await geminiOnce(key, model, prompt);
+    }catch(err){
+      const msg = String(err && err.message || err);
+      // 모델명이 사라졌을 때를 대비해 안정 모델로 한 번 더 시도
+      if(/not found|not supported|does not exist|404/i.test(msg) && model !== "gemini-2.5-flash"){
+        return await geminiOnce(key, "gemini-2.5-flash", prompt);
+      }
+      throw err;
+    }
+  }
+  async function geminiOnce(key, model, prompt){
+    const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) +
+      ":generateContent?key=" + encodeURIComponent(key);
+    const body = {
+      contents: [{role:"user", parts:[{text: prompt}]}],
+      generationConfig: {temperature: 0.7, maxOutputTokens: 3000, responseMimeType: "application/json"}
+    };
+    const r = await fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)});
+    const j = await r.json().catch(() => ({}));
+    if(!r.ok){
+      const msg = (j.error && j.error.message) || ("HTTP " + r.status);
+      if(r.status === 400 && /responseMimeType|response_mime_type/i.test(msg)){
+        delete body.generationConfig.responseMimeType;
+        const r2 = await fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)});
+        const j2 = await r2.json().catch(() => ({}));
+        if(!r2.ok) throw new Error(((j2.error && j2.error.message) || ("HTTP " + r2.status)));
+        return extractText(j2, "gemini");
+      }
+      throw new Error(msg);
+    }
+    return extractText(j, "gemini");
+  }
+
+  async function callOpenAI(key, model, prompt){
+    const url = "https://api.openai.com/v1/chat/completions";
+    const body = {
+      model: model,
+      messages: [
+        {role:"system", content:"너는 한국 이커머스 상세페이지 전환율 진단 전문가다. 반드시 요청된 JSON 형식으로만 답한다."},
+        {role:"user", content: prompt}
+      ],
+      temperature: 0.7,
+      response_format: {type:"json_object"}
+    };
+    const send = (b) => fetch(url, {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer " + key}, body: JSON.stringify(b)});
+    let r = await send(body);
+    let j = await r.json().catch(() => ({}));
+    if(!r.ok && r.status === 400){
+      const msg = (j.error && j.error.message) || "";
+      if(/response_format|json_object|not support/i.test(msg)){
+        delete body.response_format;
+        r = await send(body); j = await r.json().catch(() => ({}));
+      }
+    }
+    if(!r.ok) throw new Error((j.error && j.error.message) || ("HTTP " + r.status));
+    return extractText(j, "openai");
+  }
+
+  function extractText(j, prov){
+    if(prov === "gemini"){
+      const c = j.candidates && j.candidates[0];
+      const parts = c && c.content ? c.content.parts : null;
+      if(!parts) throw new Error("AI 응답이 비어 있습니다. 모델명을 확인해 주세요.");
+      return parts.map(p => p.text || "").join("").trim();
+    }
+    const ch = j.choices && j.choices[0];
+    if(!ch || !ch.message) throw new Error("AI 응답이 비어 있습니다.");
+    return (ch.message.content || "").trim();
+  }
+
+  function parseJSON(text){
+    try{ return JSON.parse(text); }catch(e){}
+    const s = text.indexOf("{"), e = text.lastIndexOf("}");
+    if(s > -1 && e > s){
+      try{ return JSON.parse(text.slice(s, e+1)); }catch(e2){}
+    }
+    return null;
+  }
+
+  /* =========================================================
+     6. AI 결과 렌더
+     ========================================================= */
+  function renderAI(data, raw, prov){
+    lastAI = data || {raw: raw};
+    const box = $("#aiResult"), empty = $("#aiEmpty");
+    empty.style.display = "none";
+    box.style.display = "block";
+
+    if(!data){
+      box.innerHTML = '<div class="ai-block"><h3><span class="idx">AI</span>AI 응답 (원문)</h3><div class="pre">' + esc(raw) + '</div></div>';
+      $("#exportPreview").textContent = buildTextReport(lastResult, lastAI);
+      return;
+    }
+
+    let html = "";
+    if(data.summary){
+      html += '<div class="ai-block"><h3><span class="idx">1</span>총평</h3><p>' + esc(data.summary) + '</p>' +
+        '<div class="a" style="margin-top:6px"><button class="copy-mini" data-copy="' + esc(data.summary) + '">복사</button></div></div>';
+    }
+    if(Array.isArray(data.problems) && data.problems.length){
+      html += '<div class="ai-block"><h3><span class="idx">2</span>전환을 막는 요인 ' + data.problems.length + '가지</h3>' +
+        data.problems.map((p,i) =>
+          '<div style="margin-bottom:14px"><div style="font-weight:650;font-size:13.5px;color:#0F172A">' + (i+1) + '. ' + esc(p.title||"") + '</div>' +
+          '<p style="margin:5px 0 0;font-size:13px;color:#475569">' + esc(p.why||"") + '</p>' +
+          (p.fix ? '<div class="fix" style="margin-top:6px;font-size:12.5px;color:#334155;background:#F8FAFC;border-left:3px solid #0E9F9A;border-radius:8px;padding:8px 10px;line-height:1.6">→ ' + esc(p.fix) + '</div>' : '') +
+          '</div>').join("") + '</div>';
+    }
+    if(Array.isArray(data.headlines) && data.headlines.length){
+      html += '<div class="ai-block"><h3><span class="idx">3</span>후킹 헤드라인 3안</h3>' +
+        data.headlines.map((h,i) =>
+          '<div class="hl-card"><div class="t">' + esc(h) + '</div><div class="a">' +
+          '<span style="font-size:11.5px;color:#94A3B8">' + (i+1) + '안</span>' +
+          '<button class="copy-mini" data-copy="' + esc(h) + '">복사</button></div></div>').join("") + '</div>';
+    }
+    if(data.rewritten){
+      html += '<div class="ai-block"><h3><span class="idx">4</span>수정 상세 카피</h3><div class="pre">' + esc(data.rewritten) + '</div>' +
+        '<div class="row" style="margin-top:10px"><button class="copy-mini" data-copy="' + esc(data.rewritten) + '">전체 복사</button></div></div>';
+    }
+    if(Array.isArray(data.qa) && data.qa.length){
+      html += '<div class="ai-block"><h3><span class="idx">5</span>구매 전 질문 Q&amp;A</h3>' +
+        data.qa.map(q => '<div class="qa"><b>Q. ' + esc(q.q||"") + '</b><span>A. ' + esc(q.a||"") + '</span></div>').join("") + '</div>';
+    }
+    html += '<p class="hint">AI 결과는 참고용입니다. 실제 상품의 사실(원산지·인증·수치)은 반드시 판매자가 확인해 주세요. [ ] 표시는 판매자가 채워야 하는 자리입니다.</p>';
+    box.innerHTML = html;
+    $("#exportPreview").textContent = buildTextReport(lastResult, lastAI);
+  }
+
+  $("#aiResult").addEventListener("click", e => {
+    const btn = e.target.closest("[data-copy]");
+    if(!btn) return;
+    copyText(btn.getAttribute("data-copy")).then(ok => toast(ok ? "복사했습니다." : "복사에 실패했습니다."));
+  });
+
+  /* =========================================================
+     7. 실행 버튼
+     ========================================================= */
+  function validateInput(){
+    const inp = readInput();
+    if(!inp.body.trim()){
+      toast("상세페이지 본문을 먼저 붙여넣어 주세요.");
+      els.body.focus();
+      return null;
+    }
+    return inp;
+  }
+
+  $("#btnRules").addEventListener("click", () => {
+    const inp = validateInput();
+    if(!inp) return;
+    const r = analyze(inp);
+    renderResult(r);
+    switchTab("rules");
+    $("#result").scrollIntoView({behavior:"smooth", block:"start"});
+    toast("규칙 진단 완료 · " + r.total + "점");
+  });
+
+  $("#btnAI").addEventListener("click", async () => {
+    const inp = validateInput();
+    if(!inp) return;
+    const st = getSettings();
+    if(st.provider === "offline" || !st.key){
+      switchTab("rules");
+      $("#settings").open = true;
+      $("#settings").scrollIntoView({behavior:"smooth", block:"start"});
+      toast("AI 진찰은 API 키가 필요합니다. 설정을 열어 두었습니다.");
+      return;
+    }
+
+    // 규칙 결과가 없으면 먼저 계산
+    if(!lastResult) lastResult = analyze(inp);
+
+    const btn = $("#btnAI");
+    btn.disabled = true;
+    $("#aiLoading").classList.add("show");
+    const t0 = Date.now();
+    const timer = setInterval(() => {
+      $("#aiLoadingText").textContent = "AI가 진찰 중입니다… " + Math.round((Date.now()-t0)/1000) + "초 (보통 10~25초)";
+    }, 500);
+    switchTab("ai");
+
+    try{
+      const prompt = buildAIPrompt(inp, lastResult);
+      const model = st.model || (st.provider === "gemini" ? "gemini-2.5-flash" : "gpt-4o-mini");
+      const text = st.provider === "gemini"
+        ? await callGemini(st.key, model, prompt)
+        : await callOpenAI(st.key, model, prompt);
+      const data = parseJSON(text);
+      renderAI(data, text, st.provider);
+      toast("AI 심층 진찰 완료");
+    }catch(err){
+      const msg = String(err && err.message || err);
+      let guide = msg;
+      if(/API key|API_KEY_INVALID|invalid|incorrect/i.test(msg)) guide = "키가 올바르지 않습니다. ‘연결 테스트’로 다시 확인해 주세요.\n(" + msg + ")";
+      else if(/quota|RESOURCE_EXHAUSTED|429|rate/i.test(msg)) guide = "무료 한도 또는 요청 한도를 넘었습니다. 잠시 후 다시 시도하거나 다른 모델을 골라 주세요.\n(" + msg + ")";
+      else if(/Failed to fetch|NetworkError|network/i.test(msg)) guide = "네트워크에 연결하지 못했습니다. 인터넷 연결과 방화벽을 확인해 주세요. (오프라인 규칙 진단은 계속 사용할 수 있습니다.)";
+      else if(/model|not found|404/i.test(msg)) guide = "모델명을 찾지 못했습니다. ‘연결 테스트’로 모델 목록을 갱신해 주세요.\n(" + msg + ")";
+      $("#aiEmpty").style.display = "none";
+      $("#aiResult").style.display = "block";
+      $("#aiResult").innerHTML = '<div class="ai-block" style="border-color:#FCA5A5;background:#FEF7F7">' +
+        '<h3 style="color:#B91C1C">AI 호출에 실패했습니다</h3><div class="pre" style="background:#fff">' + esc(guide) + '</div>' +
+        '<p class="hint">규칙 진단 결과는 왼쪽 ‘규칙 진단’ 탭에 그대로 남아 있습니다.</p></div>';
+    }finally{
+      clearInterval(timer);
+      $("#aiLoading").classList.remove("show");
+      btn.disabled = false;
+    }
+  });
+
+  /* =========================================================
+     8. 탭 / 리포트
+     ========================================================= */
+  function switchTab(name){
+    $$(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
+    $$(".tabpane").forEach(p => p.classList.toggle("active", p.id === "pane-" + name));
+  }
+  $$(".tab").forEach(t => t.addEventListener("click", () => switchTab(t.dataset.tab)));
+
+  function buildTextReport(r, ai){
+    if(!r) return "아직 진단 결과가 없습니다.";
+    const inp = readInput();
+    const L = [];
+    const line = "────────────────────────────────────";
+    L.push("상세페이지 진단 리포트");
+    L.push("생성: " + new Date().toLocaleString("ko-KR"));
+    L.push(line);
+    L.push("상품명: " + (inp.name || "(미입력)"));
+    L.push("카테고리: " + (inp.cat || "(미입력)"));
+    L.push("판매가: " + (inp.price ? nf(inp.price) + "원" : "(미입력)"));
+    L.push("본문 분량: " + nf(r.chars) + "자 · " + r.paras + "문단 · " + r.sentences + "문장");
+    L.push("");
+    L.push("■ 종합 점수: " + r.total + " / 100  (" + r.grade + ")");
+    r.cats.forEach(c => L.push("  - " + c.label + ": " + c.score + "/" + c.max));
+    L.push("");
+    L.push("■ 지금 바로 고칠 것");
+    if(r.priorities.length) r.priorities.forEach((p,i) => { L.push("  " + (i+1) + ". " + p.title); if(p.fix) L.push("     → " + p.fix); });
+    else L.push("  (없음)");
+    L.push("");
+    L.push("■ 항목별 진단");
+    ["fail","warn","pass"].forEach(lv => {
+      const items = r.findings.filter(f => f.level === lv);
+      if(!items.length) return;
+      L.push(" [" + (lv==="fail"?"고침":lv==="warn"?"주의":"통과") + "]");
+      items.forEach(f => {
+        L.push("  · " + f.title);
+        if(f.detail) L.push("    " + f.detail);
+        if(f.fix) L.push("    → " + f.fix);
+      });
+      L.push("");
+    });
+    if(ai){
+      L.push(line);
+      L.push("■ AI 심층 진찰");
+      if(ai.summary) L.push("총평: " + ai.summary);
+      if(ai.problems){
+        L.push("");
+        L.push("[전환을 막는 요인]");
+        ai.problems.forEach((p,i) => { L.push((i+1) + ". " + (p.title||"")); if(p.why) L.push("   " + p.why); if(p.fix) L.push("   → " + p.fix); });
+      }
+      if(ai.headlines){ L.push(""); L.push("[헤드라인 3안]"); ai.headlines.forEach((h,i) => L.push(" " + (i+1) + "안. " + h)); }
+      if(ai.rewritten){ L.push(""); L.push("[수정 상세 카피]"); L.push(ai.rewritten); }
+      if(ai.qa){ L.push(""); L.push("[구매 전 Q&A]"); ai.qa.forEach(q => { L.push("Q. " + q.q); L.push("A. " + q.a); }); }
+      if(ai.raw){ L.push(""); L.push("[AI 원문]"); L.push(ai.raw); }
+    }
+    L.push("");
+    L.push(line);
+    L.push("상세페이지 진찰기 v1.0");
+    return L.join("\n");
+  }
+
+  function buildHtmlReport(r, ai){
+    if(!r) return "<!DOCTYPE html><meta charset='utf-8'><p>진단 결과가 없습니다.</p>";
+    const inp = readInput();
+    const catRows = r.cats.map(c => {
+      const pct = Math.round(c.score / c.max * 100);
+      const color = pct >= 85 ? "#15803D" : pct >= 65 ? "#0E9F9A" : pct >= 45 ? "#D97706" : "#DC2626";
+      return "<tr><td>" + esc(c.label) + "</td><td style='width:58%'><div style='background:#EDF1F6;border-radius:99px;height:8px'><div style='width:" + pct + "%;background:" + color + ";height:8px;border-radius:99px'></div></div></td><td style='text-align:right'>" + c.score + " / " + c.max + "</td></tr>";
+    }).join("");
+    const find = ["fail","warn","pass"].map(lv => {
+      const items = r.findings.filter(f => f.level === lv);
+      if(!items.length) return "";
+      const label = lv==="fail"?"고침":lv==="warn"?"주의":"통과";
+      const bg = lv==="fail"?"#FDECEC":lv==="warn"?"#FEF3E2":"#E9F7EE";
+      const fg = lv==="fail"?"#B91C1C":lv==="warn"?"#B45309":"#15803D";
+      return "<h3 style='margin-top:22px'>" + (lv==="fail"?"반드시 고칠 것":lv==="warn"?"고치면 좋아질 것":"잘 되어 있는 것") + " (" + items.length + ")</h3>" +
+        items.map(f => "<div style='border:1px solid #E2E8F0;border-radius:10px;padding:12px 14px;margin-bottom:8px'>" +
+          "<div><span style='background:" + bg + ";color:" + fg + ";font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px'>" + label + "</span> <b style='font-size:13.5px'>" + esc(f.title) + "</b></div>" +
+          "<p style='margin:6px 0 0;color:#64748B;font-size:12.5px'>" + esc(f.detail) + "</p>" +
+          (f.fix ? "<p style='margin:6px 0 0;background:#F8FAFC;border-left:3px solid #0E9F9A;padding:8px 10px;border-radius:8px;font-size:12.5px'>→ " + esc(f.fix) + "</p>" : "") +
+          "</div>").join("");
+    }).join("");
+    let aiHtml = "";
+    if(ai){
+      aiHtml = "<h2 style='margin-top:34px;border-top:1px solid #E2E8F0;padding-top:22px'>AI 심층 진찰</h2>";
+      if(ai.summary) aiHtml += "<p style='font-size:14px;line-height:1.75'>" + esc(ai.summary) + "</p>";
+      if(ai.problems) aiHtml += "<h3>전환을 막는 요인</h3>" + ai.problems.map((p,i) =>
+        "<div style='margin-bottom:12px'><b>" + (i+1) + ". " + esc(p.title||"") + "</b><p style='margin:4px 0 0;color:#475569;font-size:13px'>" + esc(p.why||"") + "</p>" +
+        (p.fix?"<p style='margin:4px 0 0;font-size:13px;background:#F8FAFC;padding:8px 10px;border-left:3px solid #0E9F9A'>→ " + esc(p.fix) + "</p>":"") + "</div>").join("");
+      if(ai.headlines) aiHtml += "<h3>헤드라인 3안</h3><ol>" + ai.headlines.map(h => "<li style='margin-bottom:8px;font-weight:600'>" + esc(h) + "</li>").join("") + "</ol>";
+      if(ai.rewritten) aiHtml += "<h3>수정 상세 카피</h3><div style='white-space:pre-wrap;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:14px;font-size:13px;line-height:1.8'>" + esc(ai.rewritten) + "</div>";
+      if(ai.qa) aiHtml += "<h3>구매 전 Q&amp;A</h3>" + ai.qa.map(q => "<div style='border-left:3px solid #0E9F9A;padding-left:12px;margin-bottom:10px'><b>Q. " + esc(q.q) + "</b><div style='font-size:13px;color:#475569'>A. " + esc(q.a) + "</div></div>").join("");
+    }
+    const color = r.total >= 85 ? "#15803D" : r.total >= 70 ? "#0E9F9A" : r.total >= 55 ? "#D97706" : "#DC2626";
+    return "<!DOCTYPE html><html lang='ko'><head><meta charset='utf-8'><title>상세페이지 진단 리포트</title>" +
+      "<style>body{font-family:-apple-system,'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;max-width:780px;margin:0 auto;padding:36px 24px;color:#0F172A;line-height:1.7;font-size:14px}" +
+      "h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:30px 0 12px}table{border-collapse:collapse;width:100%;font-size:13px}td{padding:6px 4px;border-bottom:1px solid #F1F5F9}" +
+      ".meta{color:#64748B;font-size:12.5px}.score{display:flex;align-items:baseline;gap:10px;margin:18px 0}.score b{font-size:44px;color:" + color + ";letter-spacing:-2px}" +
+      "@media print{body{padding:0}}</style></head><body>" +
+      "<h1>상세페이지 진단 리포트</h1>" +
+      "<div class='meta'>생성 " + new Date().toLocaleString("ko-KR") + " · 상세페이지 진찰기 v1.0</div>" +
+      "<div class='score'><b>" + r.total + "</b><span>/ 100 · " + esc(r.grade) + "</span></div>" +
+      "<div style='font-size:13.5px;color:#475569'>상품명: <b>" + esc(inp.name || "(미입력)") + "</b> · 카테고리: " + esc(inp.cat || "-") + " · 판매가: " + (inp.price?nf(inp.price)+"원":"-") + "<br>" +
+      "본문: " + nf(r.chars) + "자 · " + r.paras + "문단 · " + r.sentences + "문장</div>" +
+      "<h2>영역별 점수</h2><table>" + catRows + "</table>" +
+      "<h2>지금 바로 고칠 것</h2><ol>" + (r.priorities.length ? r.priorities.map(p => "<li style='margin-bottom:8px'><b>" + esc(p.title) + "</b>" + (p.fix ? "<div style='color:#475569;font-size:13px'>" + esc(p.fix) + "</div>" : "") + "</li>").join("") : "<li>없음</li>") + "</ol>" +
+      find + aiHtml +
+      "<p style='margin-top:34px;color:#94A3B8;font-size:11.5px;border-top:1px solid #E2E8F0;padding-top:14px'>상세페이지 진찰기 v1.0<br>이 리포트는 입력된 텍스트를 규칙으로 분석한 참고 자료이며, 판매 성과를 보장하지 않습니다.</p>" +
+      "</body></html>";
+  }
+
+  $("#btnCopyAll").addEventListener("click", () => {
+    if(!lastResult){ toast("먼저 진단을 실행해 주세요."); return; }
+    copyText(buildTextReport(lastResult, lastAI)).then(ok => toast(ok ? "전체 결과를 복사했습니다." : "복사에 실패했습니다."));
+  });
+  $("#btnTxt").addEventListener("click", () => {
+    if(!lastResult){ toast("먼저 진단을 실행해 주세요."); return; }
+    download("상세페이지_진단리포트_" + todayStamp() + ".txt", buildTextReport(lastResult, lastAI));
+    toast(".txt 리포트를 저장했습니다.");
+  });
+  $("#btnHtml").addEventListener("click", () => {
+    if(!lastResult){ toast("먼저 진단을 실행해 주세요."); return; }
+    download("상세페이지_진단리포트_" + todayStamp() + ".html", buildHtmlReport(lastResult, lastAI), "text/html;charset=utf-8");
+    toast(".html 리포트를 저장했습니다.");
+  });
+
+  /* =========================================================
+     9. 기타 버튼 / 초기화
+     ========================================================= */
+  $("#btnSample").addEventListener("click", () => {
+    els.name.value = SAMPLE.name;
+    els.cat.value = SAMPLE.cat;
+    els.price.value = SAMPLE.price;
+    els.target.value = SAMPLE.target;
+    els.body.value = SAMPLE.body;
+    renderPreview();
+    const r = analyze(readInput());
+    renderResult(r);
+    switchTab("rules");
+    $("#result").scrollIntoView({behavior:"smooth", block:"start"});
+    toast("샘플을 불러왔습니다. 진단 결과도 함께 열었습니다.");
+  });
+
+  $("#btnClear").addEventListener("click", () => {
+    [els.name, els.price, els.target, els.body].forEach(el => el.value = "");
+    els.cat.value = "";
+    renderPreview();
+    $("#result").classList.remove("show");
+    lastResult = null; lastAI = null;
+    $("#aiResult").style.display = "none"; $("#aiEmpty").style.display = "block"; $("#aiResult").innerHTML = "";
+    $("#exportPreview").textContent = "아직 진단 결과가 없습니다.";
+    toast("입력을 비웠습니다.");
+  });
+
+  $("#btnGuide").addEventListener("click", () => $("#guideModal").classList.add("show"));
+  $$("[data-close]").forEach(b => b.addEventListener("click", () => $("#guideModal").classList.remove("show")));
+  $("#guideModal").addEventListener("click", e => { if(e.target.id === "guideModal") $("#guideModal").classList.remove("show"); });
+  document.addEventListener("keydown", e => { if(e.key === "Escape") $("#guideModal").classList.remove("show"); });
+
+  // init
+  initSettings();
+  restoreDraft();
+  renderPreview();
+
+})();
+</script>
+</body>
+</html>

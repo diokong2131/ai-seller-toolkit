@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Seller Toolkit — 판매자용 단일 파일 웹앱 2종</title>
+<meta name="description" content="상세페이지 진찰기와 리뷰·문의 맞춤답글기. 설치·빌드·서버 없이 파일 하나로 도는 판매자용 웹앱.">
+<style>
+  :root{
+    --navy:#101B33; --navy-2:#1B2A4A; --ink:#0F172A; --muted:#64748B;
+    --line:#E2E8F0; --bg:#F4F6FA; --card:#FFFFFF;
+    --accent:#0E9F9A; --accent-dk:#0B7C78; --accent-soft:#E6F5F4;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",Roboto,sans-serif;
+    font-size:15px; line-height:1.62; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent-dk)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+  header{background:linear-gradient(160deg,#101B33 0%,#1B2A4A 62%,#233A63 100%);color:#fff;padding:64px 0 56px}
+  header .eyebrow{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#8FA3C4;margin:0 0 14px}
+  header h1{margin:0 0 14px;font-size:34px;line-height:1.26;letter-spacing:-.6px}
+  header h1 em{font-style:normal;color:#FFC978}
+  header p{margin:0;color:#C3CFE2;font-size:15.5px;max-width:640px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .chip{font-size:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#DCE6F5;border-radius:999px;padding:5px 11px}
+  main{padding:46px 0 20px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px 22px;box-shadow:0 1px 2px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.05);display:flex;flex-direction:column}
+  .card h2{margin:0 0 6px;font-size:19px;letter-spacing:-.3px}
+  .card .sub{margin:0 0 14px;font-size:12.5px;color:var(--muted)}
+  .card ul{margin:0 0 20px;padding-left:18px;font-size:14px;color:#334155}
+  .card li{margin:5px 0}
+  .card .go{margin-top:auto}
+  .btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:10px 16px;border-radius:9px}
+  .btn:hover{background:var(--accent-dk)}
+  .note{margin:30px 0 46px;padding:16px 18px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;background:#fff;font-size:13.5px;color:#475569}
+  footer{border-top:1px solid var(--line);padding:22px 0 48px;color:var(--muted);font-size:12.5px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="eyebrow">AI Seller Toolkit</p>
+    <h1>설치도 빌드도 서버도 없이,<br><em>파일 하나로 도는</em> 판매자용 웹앱</h1>
+    <p>상세페이지를 진단하고, 쌓인 리뷰와 문의에 답글을 만드는 두 도구. 바닐라 JS 단일 HTML 파일이라 열면 바로 동작하고, 붙여넣은 내용은 기기 밖으로 나가지 않습니다.</p>
+    <div class="chips">
+      <span class="chip">단일 HTML · 외부 CDN 없음</span>
+      <span class="chip">규칙 기반 무료 모드</span>
+      <span class="chip">BYO API key (Gemini · OpenAI)</span>
+      <span class="chip">MIT</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid">
+    <section class="card">
+      <h2>상세페이지 진찰기</h2>
+      <p class="sub">Detail Page Doctor · apps/detail-page-doctor.html</p>
+      <ul>
+        <li>본문을 붙여넣으면 0–100점 진단 + 우선순위 수정 목록</li>
+        <li>가독성·정보 충실도·필수 안내·신뢰 요소·표현 안전성 35개 규칙</li>
+        <li>키를 넣으면 AI 심층 진찰 — 헤드라인·수정 카피·구매 전 Q&amp;A</li>
+        <li>결과를 TXT / HTML 리포트로 내보내기</li>
+      </ul>
+      <div class="go"><a class="btn" href="apps/detail-page-doctor.html">열어 보기</a></div>
+    </section>
+
+    <section class="card">
+      <h2>리뷰·문의 맞춤답글기</h2>
+      <p class="sub">Review &amp; Inquiry Reply Studio · apps/review-reply-studio.html</p>
+      <ul>
+        <li>리뷰·문의를 한 번에 붙여넣고 답글 초안 일괄 생성</li>
+        <li>말투(친근·정중·간결) · 별점 · 선택옵션 반영</li>
+        <li>키를 넣으면 우리 가게 말투로 다듬기</li>
+        <li>답글별 복사 또는 전체 TXT 저장</li>
+      </ul>
+      <div class="go"><a class="btn" href="apps/review-reply-studio.html">열어 보기</a></div>
+    </section>
+  </div>
+
+  <p class="note">
+    두 도구 모두 파일 하나로 동작합니다. API 키는 브라우저 <code>localStorage</code>에만 저장되고, AI 심층 기능을 실행할 때 선택한 제공사로만 전송됩니다. 서버·분석·텔레메트리는 없습니다.
+  </p>
+</main>
+
+<footer>
+  <div class="wrap">AI Seller Toolkit · built by <a href="https://github.com/diokong2131">Dio</a> · MIT License</div>
+</footer>
+</body>
+</html>
